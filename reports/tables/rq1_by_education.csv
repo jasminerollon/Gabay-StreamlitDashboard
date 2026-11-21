@@ -1,0 +1,10 @@
+education,n,population,below_functional_pct,below_functional_ci,below_functional_count
+Early childhood,5665,762792.0,84.8,2.5,646484.0
+Primary,114831,18955036.6,46.6,0.8,8836782.7
+Lower secondary,174802,32296433.7,29.8,0.7,9610662.7
+Upper secondary,39206,7418747.9,21.1,0.7,1566320.4
+Post-secondary,7902,1610013.9,21.1,1.5,339220.5
+Short-cycle tertiary,6820,1412260.5,22.4,1.5,315850.5
+Bachelor,116941,22121389.8,15.8,0.5,3487399.0
+Master,1984,338899.6,6.8,1.5,23090.4
+Doctoral,492,86369.8,7.0,3.4,6034.1

@@ -1,0 +1,5 @@
+subset,rows,households,Illiterate,Low-literate,"Basic, not functional",Functional
+train,328028,114559,4.7,3.2,22.6,69.5
+val,69953,24548,4.7,3.2,22.7,69.4
+test,70662,24548,4.6,3.5,22.7,69.3
+province hold-out,74622,26114,6.2,3.6,23.3,67.0
