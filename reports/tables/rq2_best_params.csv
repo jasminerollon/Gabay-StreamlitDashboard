@@ -1,0 +1,7 @@
+model,params,tuning_val_macro_f1,train_seconds,predict_seconds_test,selected
+majority,{},,0.0,0.0,False
+education_only,{},,9.4,0.1,False
+logreg,{'C': 1},0.3248075484969563,16.2,0.5,False
+rf,"{'min_samples_leaf': 50, 'max_features': 0.3, 'max_depth': 16}",0.35947131978169616,145.9,1.5,False
+xgb,"{'subsample': 0.7, 'min_child_weight': 10, 'max_depth': 8, 'learning_rate': 0.1, 'colsample_bytree': 0.5}",0.3724809619766958,85.1,2.0,True
+mlp,"{'max_iter': 30, 'lr': 0.001, 'hidden': (128, 64, 32), 'alpha': 0.001}",0.34863493809678847,509.9,0.6,False

@@ -1,0 +1,3 @@
+,brier,ece
+Raw model output,0.294,0.326
+After calibration,0.183,0.006

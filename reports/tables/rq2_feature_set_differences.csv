@@ -1,0 +1,5 @@
+comparison,macro_f1,macro_f1_lo,macro_f1_hi,auc_macro,auc_macro_lo,auc_macro_hi,kappa_qw,kappa_qw_lo,kappa_qw_hi,recall_top30_below,recall_top30_below_lo,recall_top30_below_hi
+B: A + economic minus A: demographics + education,0.023,0.02,0.026,0.02,0.018,0.024,0.03,0.027,0.035,0.017,0.013,0.021
+C: B + digital minus B: A + economic,0.011,0.008,0.013,0.009,0.007,0.011,0.021,0.017,0.025,0.007,0.004,0.01
+C: B + digital minus A: demographics + education,0.033,0.03,0.037,0.029,0.026,0.033,0.051,0.047,0.057,0.023,0.019,0.028
+C: B + digital minus C without education,0.03,0.027,0.033,0.021,0.019,0.023,0.054,0.049,0.059,0.018,0.013,0.021
