@@ -1,5 +1,5 @@
 ,0
-auc,0.693
-auc_lo,0.687
-auc_hi,0.699
+auc,0.695
+auc_lo,0.689
+auc_hi,0.701
 n_test,65000.0

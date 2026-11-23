@@ -1,5 +1,5 @@
 ,precision,recall,f1,support
-Illiterate,0.254,0.609,0.359,3221
-Low-literate,0.084,0.333,0.134,2441
-"Basic, not functional",0.319,0.356,0.337,16024
-Functional,0.828,0.599,0.695,48976
+Illiterate,0.457,0.396,0.425,3221
+Low-literate,0.138,0.175,0.155,2441
+"Basic, not functional",0.342,0.436,0.383,16024
+Functional,0.8,0.725,0.761,48976

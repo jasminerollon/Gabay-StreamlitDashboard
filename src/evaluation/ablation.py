@@ -4,6 +4,7 @@ from src.evaluation.compare import PRETTY
 from src.evaluation.metrics import KEYS, add_ci, boot_diff, boot_scores, scores
 from src.features.build_features import get_xy
 from src.models.train import fit, proba
+from src.models.tune import reweight, tune_weights
 
 SETS = {"A: demographics + education": ("A", []),
         "B: A + economic": ("B", []),
@@ -11,6 +12,13 @@ SETS = {"A: demographics + education": ("A", []),
         "C without education": ("C", ["educ"])}
 PAIRS = [("A: demographics + education", "B: A + economic"), ("B: A + economic", "C: B + digital"),
          ("A: demographics + education", "C: B + digital"), ("C without education", "C: B + digital")]
+
+
+def fit_predict(name, params, Xtr, ytr, Xva, yva, Xte):
+    """Fit, tune the class multipliers on validation, return reweighted test probabilities."""
+    model = fit(name, params, Xtr, ytr, Xva, yva)
+    w = tune_weights(yva.to_numpy(), proba(name, model, Xva))
+    return reweight(proba(name, model, Xte), w)
 
 
 def feature_set_runs(df, name, params, probs_c):
@@ -24,7 +32,7 @@ def feature_set_runs(df, name, params, probs_c):
         Xva, yva, _ = get_xy(df, fs, "val")
         Xte, _, _ = get_xy(df, fs, "test")
         Xtr, Xva, Xte = (X.drop(columns=drop) for X in (Xtr, Xva, Xte))
-        runs[label] = proba(name, fit(name, params, Xtr, ytr, Xva, yva), Xte)
+        runs[label] = fit_predict(name, params, Xtr, ytr, Xva, yva, Xte)
     return runs
 
 
@@ -50,6 +58,6 @@ def province_holdout(df, params, names, reps=50):
     hh = df.loc[Xte.index, "hhid"].to_numpy()
     rows = []
     for n in names:
-        p = proba(n, fit(n, params.get(n, {}), Xtr, ytr, Xva, yva), Xte)
+        p = fit_predict(n, params.get(n, {}), Xtr, ytr, Xva, yva, Xte)
         rows.append({"model": PRETTY[n], **add_ci(scores(yte, p), boot_scores(yte, p, hh, reps))})
     return pd.DataFrame(rows).set_index("model")

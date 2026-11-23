@@ -21,7 +21,6 @@ def scores(y, proba):
            "balanced_accuracy": balanced_accuracy_score(y, pred),
            "kappa_qw": cohen_kappa_score(y, pred, weights="quadratic"),
            "auc_macro": roc_auc_score(y, proba, multi_class="ovr"),
-           "brier": ((proba - np.eye(4)[y]) ** 2).sum(1).mean(),
            "recall_top30_below": recall_at_top(y < 3, 1 - proba[:, 3])}
     for k, r in enumerate(recall_score(y, pred, average=None, labels=[0, 1, 2, 3], zero_division=0)):
         out[f"recall_{k}"] = r

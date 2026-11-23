@@ -1,22 +1,22 @@
 group,subgroup,n,macro_f1,auc_macro,recall_top30_below,pct_below_functional
-Sex,Male,35800,0.372,0.713,0.491,33.916
-Sex,Female,34862,0.385,0.733,0.521,27.377
-Area,Urban,35431,0.377,0.72,0.503,26.217
-Area,Rural,35210,0.372,0.718,0.497,35.195
-Region,NCR,8653,0.307,0.678,0.481,19.265
-Region,CAR,3574,0.389,0.751,0.561,23.587
-Region,I - Ilocos,2555,0.343,0.706,0.472,35.068
-Region,II - Cagayan Valley,2654,0.354,0.709,0.505,31.01
-Region,III - Central Luzon,5926,0.352,0.69,0.447,29.16
-Region,IV-A - CALABARZON,3726,0.329,0.659,0.455,24.181
-Region,MIMAROPA,3588,0.355,0.718,0.533,26.533
-Region,V - Bicol,3836,0.328,0.686,0.472,33.889
-Region,VI - Western Visayas,4602,0.355,0.699,0.491,29.509
-Region,VII - Central Visayas,4546,0.366,0.71,0.453,29.52
-Region,VIII - Eastern Visayas,4560,0.364,0.711,0.5,39.232
-Region,IX - Zamboanga Peninsula,2886,0.365,0.702,0.467,39.57
-Region,X - Northern Mindanao,4345,0.387,0.735,0.508,30.886
-Region,XI - Davao,3726,0.367,0.722,0.473,35.776
-Region,XII - SOCCSKSARGEN,3077,0.383,0.721,0.512,35.002
-Region,XIII - Caraga,3583,0.331,0.677,0.444,36.952
-Region,BARMM,4825,0.4,0.773,0.561,38.736
+Sex,Male,35800,0.426,0.735,0.494,33.916
+Sex,Female,34862,0.43,0.751,0.521,27.377
+Area,Urban,35431,0.418,0.736,0.508,26.217
+Area,Rural,35210,0.428,0.74,0.5,35.195
+Region,NCR,8653,0.33,0.692,0.492,19.265
+Region,CAR,3574,0.419,0.767,0.561,23.587
+Region,I - Ilocos,2555,0.357,0.734,0.475,35.068
+Region,II - Cagayan Valley,2654,0.393,0.731,0.507,31.01
+Region,III - Central Luzon,5926,0.354,0.702,0.444,29.16
+Region,IV-A - CALABARZON,3726,0.333,0.677,0.464,24.181
+Region,MIMAROPA,3588,0.425,0.744,0.534,26.533
+Region,V - Bicol,3836,0.387,0.707,0.478,33.889
+Region,VI - Western Visayas,4602,0.377,0.72,0.49,29.509
+Region,VII - Central Visayas,4546,0.418,0.727,0.469,29.52
+Region,VIII - Eastern Visayas,4560,0.408,0.733,0.503,39.232
+Region,IX - Zamboanga Peninsula,2886,0.421,0.727,0.475,39.57
+Region,X - Northern Mindanao,4345,0.41,0.758,0.512,30.886
+Region,XI - Davao,3726,0.415,0.739,0.479,35.776
+Region,XII - SOCCSKSARGEN,3077,0.444,0.746,0.518,35.002
+Region,XIII - Caraga,3583,0.359,0.696,0.446,36.952
+Region,BARMM,4825,0.51,0.795,0.561,38.736
