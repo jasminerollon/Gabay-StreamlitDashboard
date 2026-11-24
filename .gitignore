@@ -2,5 +2,7 @@
 .vscode/
 __pycache__/
 .ipynb_checkpoints/
-data/processed/
 .pytest_cache/
+data/raw/
+data/processed/
+models/quick_*
