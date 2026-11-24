@@ -12,3 +12,4 @@ streamlit
 jupyter
 pytest
 torch
+openpyxl

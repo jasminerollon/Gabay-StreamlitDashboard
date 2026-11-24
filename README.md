@@ -24,6 +24,7 @@ ROLLON, Jasmine S.
 
 ## Requirements
 Python 3.11 or newer and about 4 GB of free RAM.
+`requirements.txt`
 
 ## Run order (from the repo root)
 
@@ -39,6 +40,7 @@ pip install -r requirements.txt
 - `FLEMMS_PUF_2024_Volume1_-_MEMBER.CSV`
 - `FLEMMS_PUF_2024_Volume1_-_RTF1.CSV`
 - `FLEMMS_PUF_2024_Volume2_-_RTF3.CSV`
+- `flemms_2024_v1_metadata(dictionary).xlsx`
 
 **3. Build the data and indices** (2-3 minutes)
 ```
@@ -50,16 +52,34 @@ Creates `data/processed/analysis.parquet`, `wealth.parquet`, `digital.parquet`, 
 **4. Run the notebooks for RQ1 and RQ3** (Run All): `01_data_audit`, `02_weighted_profile_rq1`,
 `03_wealth_index`, `06_digital_association_rq3` (about 10 minutes).
 
-**5. Train the RQ2 models** (about 12 minutes on one CPU; faster with more cores)
+**5. Train the RQ2 models**
 ```
 python -m src.models.train
 ```
-Check the code first with `python -m src.models.train --quick` (about 30 seconds; it writes `quick_` files, delete them afterwards).
+Tuning takes about 25 minutes (lead's machine: logistic regression 0.5, random forest 6.5, XGBoost 11, MLP 7 minutes), plus a few minutes of final fitting.
+Options: `--trials N` (tuning trials per model, default 20) and `--quick` (10% test run that writes `quick_` files; delete them afterwards).
 Creates `models/rq2_probs.npz`, `models/best_model.joblib` and `reports/tables/rq2_best_params.csv`.
 Steps 3 and 5 together: `python -m scripts.run_pipeline --train`.
 
 **6. Run the notebooks for RQ2** (Run All): `04_model_comparison_rq2` (about 2 minutes), then
-`05_economic_ablation_rq2` (about 15 minutes).
+`05_economic_ablation_rq2` (about 15 minutes). Rerun both whenever step 5 is rerun.
+
+**7. Export the files the app needs**
+```
+python -m src.export.export_app_artifacts
+```
+Creates `app/artifacts/`: `model.joblib`, `feature_schema.json`, `area_estimates.csv`, `sample_unseen_data.csv`.
+The script ends with a check that it reproduces the saved test predictions ("recipe check passed").
+Without the dictionary file in `data/raw/`, the schema falls back to raw codes instead of readable labels.
+
+## Files by research question
+| | Code | Notebook | Outputs in `reports/` |
+|---|---|---|---|
+| Data | `src/data/*`, `src/features/build_features.py` | 01 | `data_*` tables and graphs |
+| RQ1 | `src/analysis/weighted_estimates.py` | 02 | `rq1_*` |
+| RQ3 | `src/features/wealth_index.py`, `digital_index.py`, `src/analysis/association.py` | 03, 06 | `wealth_quintile_*`, `rq3_*` |
+| RQ2 | `src/models/*`, `src/evaluation/*` | 04, 05 | `rq2_*` |
+| App | `src/export/export_app_artifacts.py` | | `app/artifacts/` |
 
 ## Using the data and models in code
 ```python
@@ -71,19 +91,33 @@ X_tr, y_tr, w_tr = get_xy(df, "C", "train")   # feature set "A", "B" or "C"
 Models are defined in `src/models/` and trained with `fit` and `proba` from `src/models/train.py`.
 Tuned settings are in `reports/tables/rq2_best_params.csv` (`load_params()` reads them).
 
+**Scoring in the app**
+```python
+import joblib, pandas as pd
+from src.export.export_app_artifacts import predict
+bundle = joblib.load("app/artifacts/model.joblib")
+rows = pd.read_csv("app/artifacts/sample_unseen_data.csv")
+probs, risk = predict(bundle, rows)   # 4 class probabilities; calibrated risk of being below functional literacy
+```
+Build the input form from `app/artifacts/feature_schema.json`. Leave unknown answers blank.
+Use the same library versions as `requirements.txt`. Present results as a prioritization score, not a diagnosis.
+
 ## Project rules
-- Population estimates (RQ1, RQ3) use the `weight` column. Models train unweighted with balanced class weights.
+- Population estimates (RQ1, RQ3) use the `weight` column. Models train with balanced class weights.
+- Class predictions use per-class multipliers tuned on `val` (`tune_weights`, applied with `reweight`).
 - Tune on `val`. The winner is chosen on validation macro-F1. Open `test` only for final results.
-- Never use the literacy-defining columns as predictors (`tests/test_no_label_leakage.py` checks this).
+- Never use the literacy-defining columns as predictors (`src/data/splits.py` checks this).
 - Splits are by household, so no household appears in two sets.
 - Work on your own branch and merge through a reviewed merge request.
 
 ## Troubleshooting
 - `No module named 'src'`: run from the repo root with `python -m ...`.
 - `FileNotFoundError` in `data/raw`: check the file names above.
-- `pyarrow` error: `pip install pyarrow`.
+- `pyarrow`, `torch` or `openpyxl` missing: `pip install -r requirements.txt`.
 - `cannot unpack non-iterable NoneType` in `train.py`: `get_xy` in `build_features.py` is missing its final `return` line.
 - XGBoost "Category index ... floating point dtype": `get_xy` is missing the `.astype(int)` in the categorical loop.
 - `KeyError` or a missing parquet in notebooks 03, 05 or 06: step 3 has not been run.
 - Notebook cannot find `data/...`: the first (repo-root) cell is missing.
+- "app recipe does not match the saved predictions" in step 7: `models/best_model.joblib` and `rq2_probs.npz` come from different training runs; rerun step 5.
+- `feature_schema.json` shows raw codes: the dictionary file is missing from `data/raw/`.
 - Out of memory: close other programs. Step 3 peaks at about 2 GB.

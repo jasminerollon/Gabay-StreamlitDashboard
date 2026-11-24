@@ -1,0 +1,1260 @@
+{
+  "model": "xgb",
+  "levels": [
+    "Illiterate",
+    "Low-literate",
+    "Basic, not functional",
+    "Functional"
+  ],
+  "missing_code": -1,
+  "decision_weights": [
+    0.301,
+    0.497,
+    0.819,
+    1.0
+  ],
+  "features": [
+    {
+      "name": "age",
+      "label": "Age",
+      "type": "numeric",
+      "min": 10.0,
+      "max": 64.0
+    },
+    {
+      "name": "sex",
+      "label": "Sex",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 1,
+          "label": "Male"
+        },
+        {
+          "code": 2,
+          "label": "Female"
+        }
+      ]
+    },
+    {
+      "name": "educ",
+      "label": "Highest education level",
+      "type": "ordinal",
+      "options": [
+        {
+          "code": 0,
+          "label": "Level 0 - Early Childhood Education"
+        },
+        {
+          "code": 1,
+          "label": "Level 1 - Primary Education (Elementary)"
+        },
+        {
+          "code": 2,
+          "label": "Level 2 - Lower Secondary Education (Junior High School/Old Curriculum)"
+        },
+        {
+          "code": 3,
+          "label": "Level 3 - Upper Secondary Education (Senior High School)"
+        },
+        {
+          "code": 4,
+          "label": "Level 4 - Post-Secondary Non-Tertiary Education"
+        },
+        {
+          "code": 5,
+          "label": "Level 5 - Short Cycle Tertiary Education"
+        },
+        {
+          "code": 6,
+          "label": "Level 6 - Bachelor Level Education of Equivalent"
+        },
+        {
+          "code": 7,
+          "label": "Level 7 - Master Level Education or Equivalent"
+        },
+        {
+          "code": 8,
+          "label": "Level 8 - Doctoral Level Education or Equivalent"
+        }
+      ]
+    },
+    {
+      "name": "reg",
+      "label": "Region",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 1,
+          "label": "Region I - Ilocos Region"
+        },
+        {
+          "code": 2,
+          "label": "Region II - Cagayan Valley"
+        },
+        {
+          "code": 3,
+          "label": "Region III - Central Luzon"
+        },
+        {
+          "code": 4,
+          "label": "Calabarzon"
+        },
+        {
+          "code": 5,
+          "label": "Region V- Bicol"
+        },
+        {
+          "code": 6,
+          "label": "Region VI - Western Visayas"
+        },
+        {
+          "code": 7,
+          "label": "Region VII - Central Visayas"
+        },
+        {
+          "code": 8,
+          "label": "Region VIII - Eastern Visayas"
+        },
+        {
+          "code": 9,
+          "label": "Region IX - Zamboanga Peninsula"
+        },
+        {
+          "code": 10,
+          "label": "Region X - Northern Mindanao"
+        },
+        {
+          "code": 11,
+          "label": "Region XI - Davao"
+        },
+        {
+          "code": 12,
+          "label": "Region XII - SOCCSKSARGEN"
+        },
+        {
+          "code": 13,
+          "label": "National Capital Region"
+        },
+        {
+          "code": 14,
+          "label": "Cordillera Administrative Region"
+        },
+        {
+          "code": 16,
+          "label": "Region XIII - Caraga"
+        },
+        {
+          "code": 17,
+          "label": "MIMAROPA Region"
+        },
+        {
+          "code": 19,
+          "label": "Bangsamoro Autonomous Region in Muslim Mindanao"
+        }
+      ]
+    },
+    {
+      "name": "urbanity",
+      "label": "Urban/Rural Variable",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 1,
+          "label": "Urban"
+        },
+        {
+          "code": 2,
+          "label": "Rural"
+        },
+        {
+          "code": 3,
+          "label": "No official classification"
+        }
+      ]
+    },
+    {
+      "name": "beneficiary_4ps",
+      "label": "4Ps Beneficiary",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "electricity",
+      "label": "Electricity in the house",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "building",
+      "label": "Type of Building/House",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 1,
+          "label": "Single house"
+        },
+        {
+          "code": 2,
+          "label": "Duplex"
+        },
+        {
+          "code": 3,
+          "label": "Apartment/accessoria/rowhouse"
+        },
+        {
+          "code": 4,
+          "label": "Condominium/condotel"
+        },
+        {
+          "code": 5,
+          "label": "Other multi-unit residential building (3 or more units)"
+        },
+        {
+          "code": 6,
+          "label": "Commercial/industrial/agricultural building/house"
+        },
+        {
+          "code": 9,
+          "label": "Other housing unit (e.g. cave, boat)"
+        }
+      ]
+    },
+    {
+      "name": "roof",
+      "label": "Main Material of the Roof",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 1,
+          "label": "Metal roofing sheets (e.g., galvanized iron, copper, aluminum, stainless steel, etc.)"
+        },
+        {
+          "code": 2,
+          "label": "Concrete/clay/slate tile"
+        },
+        {
+          "code": 3,
+          "label": "Half-galvanized iron and half-concrete"
+        },
+        {
+          "code": 4,
+          "label": "Wood/bamboo"
+        },
+        {
+          "code": 5,
+          "label": "Sod/thatch (e.g., cogon, nipa, anahaw, etc.)"
+        },
+        {
+          "code": 6,
+          "label": "Asbestos"
+        },
+        {
+          "code": 7,
+          "label": "Makeshift/salvaged/improvised materials"
+        },
+        {
+          "code": 8,
+          "label": "No roof"
+        },
+        {
+          "code": 9,
+          "label": "Others"
+        }
+      ]
+    },
+    {
+      "name": "wall",
+      "label": "Main Material of the Outer Wall",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 1,
+          "label": "Concrete/brick/stone"
+        },
+        {
+          "code": 2,
+          "label": "Metal roofing sheets (e.g., galvanized iron, copper, aluminum, stainless steel, etc.)"
+        },
+        {
+          "code": 3,
+          "label": "Half concrete/brick/stone and half wood"
+        },
+        {
+          "code": 4,
+          "label": "Glass"
+        },
+        {
+          "code": 5,
+          "label": "Wood/bamboo"
+        },
+        {
+          "code": 6,
+          "label": "Sawali/cogon/nipa"
+        },
+        {
+          "code": 7,
+          "label": "Asbestos"
+        },
+        {
+          "code": 8,
+          "label": "Makeshift/salvaged/improvised materials"
+        },
+        {
+          "code": 9,
+          "label": "No walls"
+        },
+        {
+          "code": 99,
+          "label": "Others"
+        }
+      ]
+    },
+    {
+      "name": "floor_main",
+      "label": "Main Material of the Floor",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 1,
+          "label": "Concrete"
+        },
+        {
+          "code": 2,
+          "label": "Earth/sand/mud"
+        },
+        {
+          "code": 3,
+          "label": "Wood"
+        },
+        {
+          "code": 4,
+          "label": "Coconut lumber"
+        },
+        {
+          "code": 5,
+          "label": "Bamboo"
+        },
+        {
+          "code": 6,
+          "label": "Makeshift/salvaged/ improvised materials"
+        },
+        {
+          "code": 9,
+          "label": "Others"
+        }
+      ]
+    },
+    {
+      "name": "tenure",
+      "label": "Tenure Status of Housing Unit",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 1,
+          "label": "Own house and lot or owner-like possession of house and lot"
+        },
+        {
+          "code": 2,
+          "label": "Own house, rent lot"
+        },
+        {
+          "code": 3,
+          "label": "Own house, rent-free lot with consent of owner"
+        },
+        {
+          "code": 4,
+          "label": "Own house, rent-free lot without consent of owner"
+        },
+        {
+          "code": 5,
+          "label": "Rent house/including lot"
+        },
+        {
+          "code": 6,
+          "label": "Rent- free house and lot with consent of owner"
+        },
+        {
+          "code": 7,
+          "label": "Rent- free house and lot without consent of owner"
+        }
+      ]
+    },
+    {
+      "name": "drink_water",
+      "label": "Main Source of Drinking Water",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 11,
+          "label": "Piped into dwelling"
+        },
+        {
+          "code": 12,
+          "label": "Piped to yard/plot"
+        },
+        {
+          "code": 13,
+          "label": "Piped to neighbor"
+        },
+        {
+          "code": 14,
+          "label": "Public tap/stand pipe"
+        },
+        {
+          "code": 21,
+          "label": "Tubed well/borehole"
+        },
+        {
+          "code": 31,
+          "label": "Protected dug well"
+        },
+        {
+          "code": 32,
+          "label": "Unprotected dug well"
+        },
+        {
+          "code": 41,
+          "label": "Protected spring"
+        },
+        {
+          "code": 42,
+          "label": "Unprotected spring"
+        },
+        {
+          "code": 51,
+          "label": "Rainwater"
+        },
+        {
+          "code": 61,
+          "label": "Tankertruck"
+        },
+        {
+          "code": 71,
+          "label": "Cart with small tank"
+        },
+        {
+          "code": 72,
+          "label": "Water refilling station"
+        },
+        {
+          "code": 81,
+          "label": "Surface water (river, dam, lake, pond, stream, canal, irrigation channel)"
+        },
+        {
+          "code": 91,
+          "label": "Bottled water"
+        },
+        {
+          "code": 99,
+          "label": "Others"
+        }
+      ]
+    },
+    {
+      "name": "toilet",
+      "label": "Kind of toilet facility used",
+      "type": "categorical",
+      "options": [
+        {
+          "code": 11,
+          "label": "Flush/pour flush to piped sewer system"
+        },
+        {
+          "code": 12,
+          "label": "Flush/pour flush to septic tank"
+        },
+        {
+          "code": 13,
+          "label": "Flush/pour flush to pit latrine"
+        },
+        {
+          "code": 14,
+          "label": "Flush/pour flush to somewhere else"
+        },
+        {
+          "code": 15,
+          "label": "Flush/pour flush to don\u2019t know where"
+        },
+        {
+          "code": 21,
+          "label": "Ventilated improved pit latrine"
+        },
+        {
+          "code": 22,
+          "label": "Pit latrine with slab"
+        },
+        {
+          "code": 23,
+          "label": "Pit latrine without slab/ open pit"
+        },
+        {
+          "code": 31,
+          "label": "Composting toilet"
+        },
+        {
+          "code": 41,
+          "label": "Bucket/pail system"
+        },
+        {
+          "code": 51,
+          "label": "Hanging toilet/ hanging latrine"
+        },
+        {
+          "code": 71,
+          "label": "Public toilet"
+        },
+        {
+          "code": 95,
+          "label": "No facility/bush/field"
+        }
+      ]
+    },
+    {
+      "name": "work",
+      "label": "Job/Business",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "work_class",
+      "label": "Class of Worker",
+      "type": "categorical",
+      "options": [
+        {
+          "code": -1,
+          "label": "Missing"
+        },
+        {
+          "code": 0,
+          "label": "Worked for private household"
+        },
+        {
+          "code": 1,
+          "label": "Worked for private establishment"
+        },
+        {
+          "code": 2,
+          "label": "Worked for government/government-owned and controlled corporation"
+        },
+        {
+          "code": 3,
+          "label": "Self-employed without any paid employee"
+        },
+        {
+          "code": 4,
+          "label": "Employer in own family-operated farm or business"
+        },
+        {
+          "code": 5,
+          "label": "Worked with pay in own family-operated farm or business"
+        },
+        {
+          "code": 6,
+          "label": "Worked without pay in own family-operated farm or business"
+        }
+      ]
+    },
+    {
+      "name": "work_type_major",
+      "label": "Type of Job/Business (Major)",
+      "type": "categorical",
+      "options": [
+        {
+          "code": -1,
+          "label": "Missing"
+        },
+        {
+          "code": 1,
+          "label": "Armed Forces Occupations (code 1)"
+        },
+        {
+          "code": 2,
+          "label": "Armed Forces Occupations (code 2)"
+        },
+        {
+          "code": 3,
+          "label": "Armed Forces Occupations (code 3)"
+        },
+        {
+          "code": 11,
+          "label": "Managers (code 11)"
+        },
+        {
+          "code": 12,
+          "label": "Managers (code 12)"
+        },
+        {
+          "code": 13,
+          "label": "Managers (code 13)"
+        },
+        {
+          "code": 14,
+          "label": "Managers (code 14)"
+        },
+        {
+          "code": 21,
+          "label": "Professionals (code 21)"
+        },
+        {
+          "code": 22,
+          "label": "Professionals (code 22)"
+        },
+        {
+          "code": 23,
+          "label": "Professionals (code 23)"
+        },
+        {
+          "code": 24,
+          "label": "Professionals (code 24)"
+        },
+        {
+          "code": 25,
+          "label": "Professionals (code 25)"
+        },
+        {
+          "code": 26,
+          "label": "Professionals (code 26)"
+        },
+        {
+          "code": 31,
+          "label": "Technicians and Associate Professionals (code 31)"
+        },
+        {
+          "code": 32,
+          "label": "Technicians and Associate Professionals (code 32)"
+        },
+        {
+          "code": 33,
+          "label": "Technicians and Associate Professionals (code 33)"
+        },
+        {
+          "code": 34,
+          "label": "Technicians and Associate Professionals (code 34)"
+        },
+        {
+          "code": 35,
+          "label": "Technicians and Associate Professionals (code 35)"
+        },
+        {
+          "code": 41,
+          "label": "Clerical Support Workers (code 41)"
+        },
+        {
+          "code": 42,
+          "label": "Clerical Support Workers (code 42)"
+        },
+        {
+          "code": 43,
+          "label": "Clerical Support Workers (code 43)"
+        },
+        {
+          "code": 44,
+          "label": "Clerical Support Workers (code 44)"
+        },
+        {
+          "code": 51,
+          "label": "Service and Sales Workers (code 51)"
+        },
+        {
+          "code": 52,
+          "label": "Service and Sales Workers (code 52)"
+        },
+        {
+          "code": 53,
+          "label": "Service and Sales Workers (code 53)"
+        },
+        {
+          "code": 54,
+          "label": "Service and Sales Workers (code 54)"
+        },
+        {
+          "code": 61,
+          "label": "Skilled Agricultural, Forestry and Fishery Workers (code 61)"
+        },
+        {
+          "code": 62,
+          "label": "Skilled Agricultural, Forestry and Fishery Workers (code 62)"
+        },
+        {
+          "code": 63,
+          "label": "Skilled Agricultural, Forestry and Fishery Workers (code 63)"
+        },
+        {
+          "code": 71,
+          "label": "Craft and Related Trades Workers (code 71)"
+        },
+        {
+          "code": 72,
+          "label": "Craft and Related Trades Workers (code 72)"
+        },
+        {
+          "code": 73,
+          "label": "Craft and Related Trades Workers (code 73)"
+        },
+        {
+          "code": 74,
+          "label": "Craft and Related Trades Workers (code 74)"
+        },
+        {
+          "code": 75,
+          "label": "Craft and Related Trades Workers (code 75)"
+        },
+        {
+          "code": 81,
+          "label": "Plant and Machine Operators, And Assemblers (code 81)"
+        },
+        {
+          "code": 82,
+          "label": "Plant and Machine Operators, And Assemblers (code 82)"
+        },
+        {
+          "code": 83,
+          "label": "Plant and Machine Operators, And Assemblers (code 83)"
+        },
+        {
+          "code": 91,
+          "label": "Elementary Occupations (code 91)"
+        },
+        {
+          "code": 92,
+          "label": "Elementary Occupations (code 92)"
+        },
+        {
+          "code": 93,
+          "label": "Elementary Occupations (code 93)"
+        },
+        {
+          "code": 94,
+          "label": "Elementary Occupations (code 94)"
+        },
+        {
+          "code": 95,
+          "label": "Elementary Occupations (code 95)"
+        },
+        {
+          "code": 96,
+          "label": "Elementary Occupations (code 96)"
+        },
+        {
+          "code": 99,
+          "label": "Not Reported"
+        }
+      ]
+    },
+    {
+      "name": "hh_ref",
+      "label": "Refrigerator/ Freezer",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_aircon",
+      "label": "Air Conditioner",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_washing",
+      "label": "Washing Machine",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_oven",
+      "label": "OVEN with Oven/Gas Range",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_radio",
+      "label": "Radio/Radio Cassette",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_anatv",
+      "label": "Analog Television",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_digitv",
+      "label": "Digital Television",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_audio",
+      "label": "Audio Component/ Stereo Set/ Karaoke/ Videoke",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_landline",
+      "label": "Landline/ Wireless Telephone",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_basicphone",
+      "label": "Cellular Phone (basic or with button keypad)",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_car",
+      "label": "Car",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_van",
+      "label": "Van",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_jeep",
+      "label": "Jeep",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_truck",
+      "label": "Truck",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_motor",
+      "label": "Motorcycle/Motor Scooter",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_ebike",
+      "label": "E-Bike",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_tricycle",
+      "label": "Tricycle",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_bike",
+      "label": "Bicycle",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_pedicab",
+      "label": "Pedicab",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_mboat",
+      "label": "Motorized Boat/Banca",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_nboat",
+      "label": "Non-Motorized/Banca",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_tractor",
+      "label": "Tractor",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_animal",
+      "label": "Draft Animal",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "internet",
+      "label": "Used the internet in the past 3 months",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "dskill_score",
+      "label": "Digital skill score (0-22)",
+      "type": "numeric",
+      "min": 0.0,
+      "max": 22.0
+    },
+    {
+      "name": "hh_smartphone",
+      "label": "Cellular Phone (modern or smart phone)",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_tablet",
+      "label": "Tablet (iPad, Android Tablet)",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_pc",
+      "label": "Personal Computer",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_cabnet",
+      "label": "Internet with Cable",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_nocabnet",
+      "label": "Internet with no Cable",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_mobsub",
+      "label": "Mobile Subscription",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_vstream",
+      "label": "Video Streaming",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "name": "hh_mstream",
+      "label": "Music Streaming",
+      "type": "binary",
+      "options": [
+        {
+          "code": 1,
+          "label": "Yes"
+        },
+        {
+          "code": 0,
+          "label": "No"
+        }
+      ]
+    }
+  ]
+}
