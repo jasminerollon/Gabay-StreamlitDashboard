@@ -72,6 +72,37 @@ Creates `app/artifacts/`: `model.joblib`, `feature_schema.json`, `area_estimates
 The script ends with a check that it reproduces the saved test predictions ("recipe check passed").
 Without the dictionary file in `data/raw/`, the schema falls back to raw codes instead of readable labels.
 
+## Web app
+A dashboard for ALS, DepEd and LGU planners: which areas to prioritize, and which profiles to flag
+for a follow-up literacy assessment. Results are a prioritization score, not a diagnosis.
+
+**Run it** (from the repo root, after steps 1 and 7 above)
+```
+.venv\Scripts\activate          # Windows   (macOS/Linux: source .venv/bin/activate)
+streamlit run app/app.py
+```
+It opens at `http://localhost:8501`. Stop it with Ctrl+C. The app reads only `app/artifacts/`,
+`app/assets/` and `reports/` (no raw data) and works offline.
+
+**Pages**
+- **Priority Areas (RQ1)**
+  - Regions ranked by rate or by headcount, with 95% confidence intervals and plausible rank ranges
+  - Four levels: share of illiterate, low-literate, basic but not functional and functional per region
+  - Rate vs headcount: separates high-rate regions from regions with many people affected
+  - Map of the regions, and a table that can be downloaded as CSV
+  - Compare: pick 2 to 6 regions to test whether their rates really differ, with a CSV download
+- **Risk Estimator (RQ2)**
+  - Enter one profile (age, sex, education, region, assets, employment, 4Ps, digital access)
+  - Shows calibrated probabilities for the four levels, a risk tier and the top 3 reasons
+- **Batch Scoring (RQ2)**
+  - Upload a CSV (template and sample file provided) for predictions, risk tiers and an area summary
+  - If the file has `FLLEVEL`, also shows macro-F1, accuracy, kappa, AUC and a confusion matrix
+- **Model Card**: data, intended use, model comparison, per-class, calibration, subgroup and
+  province hold-out results, and limitations
+- **Insights**: how literacy relates to wealth and digital access (associations, not causes)
+
+Risk tier cut-offs can be changed in the sidebar.
+
 ## Files by research question
 | | Code | Notebook | Outputs in `reports/` |
 |---|---|---|---|
