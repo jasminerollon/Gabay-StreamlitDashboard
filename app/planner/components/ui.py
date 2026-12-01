@@ -114,11 +114,11 @@ def empty_state(title: str, body: str) -> None:
 def chart(fig: go.Figure, height: int | None = None, key: str | None = None) -> None:
     if height:
         fig.update_layout(height=height)
-    st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CONFIG, key=key, theme=None)
+    st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG, key=key, theme=None)
 
 
 def table(df: pd.DataFrame, **kw) -> None:
-    st.dataframe(df, hide_index=True, use_container_width=True, **kw)
+    st.dataframe(df, hide_index=True, width="stretch", **kw)
 
 
 def risk_gauge(risk: float, lo: float, hi: float, base: float) -> go.Figure:

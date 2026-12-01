@@ -7,6 +7,7 @@ from pathlib import Path
 APP_DIR = Path(__file__).resolve().parents[2]          # .../app
 ROOT = APP_DIR.parent                                   # repo root
 ARTIFACTS = APP_DIR / "artifacts"
+GEO_DIR = APP_DIR / "assets" / "geo"                   # bundled PH boundaries (scripts/build_ph_boundaries.py)
 TABLES = ROOT / "reports" / "tables"
 FIGURES = ROOT / "reports" / "figures"
 

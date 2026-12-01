@@ -10,6 +10,7 @@ import streamlit as st
 from ..components import ui
 from ..core import config as C
 from ..core.data import load_csv, load_geojson
+from ..core.geo import ATTRIBUTION, match_features
 from ..core.ranking import rank_intervals, rank_label
 
 NONE = "(none)"
@@ -45,8 +46,14 @@ def _column_mapping(df: pd.DataFrame) -> dict[str, str]:
         m["lo"] = pick(e, "CI lower (optional)", _guess(cols, ["lower", "ci_lo", "_lo"]))
         m["hi"] = pick(f, "CI upper (optional)", _guess(cols, ["upper", "ci_hi", "_hi"]))
         m["count"] = pick(g, "Headcount", _guess(cols, ["headcount", "count", "persons", "number"]))
-        m["code"] = pick(h, "Area code (for map)", _guess(cols, ["code", "psgc", "_id"]))
+        m["code"] = pick(h, "Area code (for map)", _guess(cols, ["psgc", "code", "_id", "prv", "reg_"]))
     return m
+
+
+def _keep_selection(key: str) -> None:
+    """segmented_control clears itself when the active option is clicked again; undo that."""
+    if st.session_state.get(key) is None:
+        st.session_state[key] = st.session_state.get(f"_last_{key}")
 
 
 def _num(col: pd.Series) -> pd.Series:
@@ -81,22 +88,74 @@ def _prepare(df: pd.DataFrame, m: dict[str, str]) -> pd.DataFrame:
     return d.dropna(subset=["rate"]).reset_index(drop=True)
 
 
-def _map(d: pd.DataFrame, level: str, value: str, label: str) -> None:
-    gj = load_geojson("province" if "prov" in level.lower() else "region")
+def _geo_level(level: str, d: pd.DataFrame) -> tuple[str, dict | None, pd.Series]:
+    """Pick region/province boundaries from the Geography choice, or by best match if unknown."""
+    lv = level.lower()
+    order = ["province"] if "prov" in lv else ["region"] if "reg" in lv else ["region", "province"]
+    best = ("region", None, pd.Series(dtype=float))
+    for name in order:
+        gj = load_geojson(name)
+        if gj is None:
+            continue
+        ids = match_features(d["area"], d["code"], gj, name)
+        if best[1] is None or ids.notna().sum() > best[2].notna().sum():
+            best = (name, gj, ids)
+    return best
+
+
+def _map(d: pd.DataFrame, level: str, value: str, label: str, use_rate: bool) -> None:
+    geo_level, gj, ids = _geo_level(level, d)
     if gj is None:
-        ui.callout("Add a PH boundary GeoJSON as <code>app/artifacts/ph_regions.geojson</code> or "
-                   "<code>ph_provinces.geojson</code> to see a map here.", "info")
+        ui.callout("No boundary file found. Run <code>python scripts/build_ph_boundaries.py</code> to create "
+                   "<code>app/assets/geo/ph_regions.geojson</code> and <code>ph_provinces.geojson</code>.", "info")
         return
-    props = gj["features"][0]["properties"].keys()
-    targets = set(d["code"].astype(str)) | set(d["area"].astype(str))
-    best = max(props, key=lambda p: sum(str(f["properties"].get(p)) in targets for f in gj["features"]))
-    key = "code" if d["code"].astype(str).isin([str(f["properties"].get(best)) for f in gj["features"]]).any() else "area"
-    fig = px.choropleth(d.assign(_k=d[key].astype(str)), geojson=gj, locations="_k",
-                        featureidkey=f"properties.{best}", color=value, hover_name="area",
-                        color_continuous_scale=C.BLUES[::-1], labels={value: label})
-    fig.update_geos(fitbounds="locations", visible=False, bgcolor="rgba(0,0,0,0)")
-    fig.update_layout(height=620, coloraxis_colorbar=dict(title="", thickness=12))
-    ui.chart(fig, key="map")
+    m = d.assign(_id=ids).dropna(subset=["_id"])
+    if m.empty:
+        ui.callout("None of the area names or codes matched the boundary file. Map an <b>Area code</b> "
+                   "column (PSGC region/province code) in the column mapping above.", "warn")
+        return
+    for f in gj["features"]:
+        f["id"] = f["properties"]["psgc"]
+    all_ids = [f["id"] for f in gj["features"]]
+    fmt = ".1f" if use_rate else ",.0f"
+    unit = "%" if use_rate else ""
+    fig = go.Figure()
+    # MapLibre map with a blank style: no internet tiles needed (works offline at the defense)
+    fig.add_trace(go.Choroplethmap(    # base layer: every boundary, so unmatched areas still show
+        geojson=gj, locations=all_ids, z=[0] * len(all_ids), showscale=False, hoverinfo="skip",
+        colorscale=[[0, "#E4E4EA"], [1, "#E4E4EA"]], marker_line_color="#FFFFFF", marker_line_width=0.6))
+    fig.add_trace(go.Choroplethmap(
+        geojson=gj, locations=m["_id"], z=m[value], colorscale=C.BLUES[::-1],
+        marker_line_color="#FFFFFF", marker_line_width=0.8,
+        colorbar=dict(title=dict(text="% below<br>functional" if use_rate else "Persons", side="top"),
+                      thickness=12, len=0.6, ticksuffix=unit, outlinewidth=0),
+        customdata=np.stack([m["area"], m["rate"], m["rate_lo"], m["rate_hi"],
+                             [rank_label(b, w) for b, w in zip(m["best"], m["worst"])],
+                             m["headcount"].fillna(-1)], -1),
+        hovertemplate=("<b>%{customdata[0]}</b><br>Below functional: %{customdata[1]:.1f}% "
+                       "(95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f})"
+                       "<br>Persons: %{customdata[5]:,.0f}<br>Plausible rank: %{customdata[4]}<extra></extra>")))
+    fig.update_layout(height=720, margin=dict(l=0, r=0, t=0, b=0),
+                      map=dict(style="white-bg", center=dict(lat=12.3, lon=122.3), zoom=4.55))
+
+    left, right = st.columns([2.2, 1], gap="large")
+    with left, ui.card("priority_map"):
+        ui.chart(fig, key="map")
+    with right, ui.card("priority_map_top"):
+        ui.card_title(f"Top 10 {geo_level}s by {'rate' if use_rate else 'headcount'}")
+        top = m.nsmallest(10, "rank")[["rank", "area", value]].rename(
+            columns={"rank": "Rank", "area": "Area", value: "Rate %" if use_rate else "Persons"})
+        ui.table(top.round(1), column_config={"Rate %": st.column_config.ProgressColumn(
+            "Rate %", min_value=0, max_value=float(max(50, m["rate"].max())), format="%.1f"),
+            "Persons": st.column_config.NumberColumn("Persons", format="localized")})
+    missing = d.loc[ids.isna(), "area"].tolist()
+    note = f"Showing {len(m)} of {len(d)} {geo_level}s. Grey = no estimate. {ATTRIBUTION}"
+    st.caption(note)
+    if missing:
+        with st.expander(f"{len(missing)} area(s) not on the map"):
+            st.write(", ".join(missing))
+            st.caption("Usually highly urbanized cities reported separately from their province, or a name the "
+                       "boundary file spells differently. Mapping a PSGC code column fixes most cases.")
 
 
 def render() -> None:
@@ -121,11 +180,19 @@ def render() -> None:
     levels = sorted(raw[m["level"]].dropna().unique().tolist()) if m["level"] != NONE else []
     levels = [lv for lv in levels if str(lv).lower() not in ("national", "country", "philippines")] or levels
     default_level = next((lv for lv in levels if "reg" in str(lv).lower()), levels[0] if levels else None)
-    level = c1.segmented_control("Geography", levels, default=default_level,
-                                 key="geo") if levels else "Area"
+    if levels and st.session_state.get("geo") not in levels:
+        st.session_state["geo"] = default_level
+    level = (c1.segmented_control("Geography", levels, key="geo",
+                                  on_change=_keep_selection, args=("geo",))
+             or default_level) if levels else "Area"
+    st.session_state["_last_geo"] = level
     has_count = m["count"] != NONE
-    metric = c2.segmented_control("Rank by", ["Rate", "Headcount"] if has_count else ["Rate"],
-                                  default="Rate", key="metric") or "Rate"
+    metric_opts = ["Rate", "Headcount"] if has_count else ["Rate"]
+    if st.session_state.get("metric") not in metric_opts:
+        st.session_state["metric"] = "Rate"
+    metric = c2.segmented_control("Rank by", metric_opts, key="metric", on_change=_keep_selection,
+                                  args=("metric",)) or "Rate"
+    st.session_state["_last_metric"] = metric
     sub = raw[raw[m["level"]] == level] if levels and level is not None else raw
     d = _prepare(sub, m)
     if d.empty:
@@ -207,7 +274,7 @@ def render() -> None:
             if use_rate else "") + "Hover a bar, or open the Table tab, for its plausible rank range: "
             "areas whose CIs overlap cannot be reliably ordered.")
     with tab_map:
-        _map(d, str(level), v, xlab)
+        _map(d, str(level), v, xlab, use_rate)
     with tab_table:
         out = pd.DataFrame({
             "Rank": d["rank"], "Area": d["area"],

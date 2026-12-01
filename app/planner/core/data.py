@@ -47,10 +47,11 @@ def load_schema() -> list[Feature]:
 
 @st.cache_data(show_spinner=False)
 def load_geojson(level: str) -> dict | None:
-    for name in C.GEOJSON_CANDIDATES.get(level, []):
-        p = C.ARTIFACTS / name
-        if p.exists():
-            return json.loads(p.read_text(encoding="utf-8"))
+    for folder in (C.ARTIFACTS, C.GEO_DIR):        # a file in artifacts/ overrides the bundled one
+        for name in C.GEOJSON_CANDIDATES.get(level, []):
+            p = folder / name
+            if p.exists():
+                return json.loads(p.read_text(encoding="utf-8"))
     return None
 
 

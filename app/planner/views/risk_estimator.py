@@ -64,7 +64,7 @@ def render() -> None:
                         vals[f.name] = _widget(f)
         st.caption("Leave anything you don't know as *Unknown*; the model treats it as missing, just as in training.")
         submitted = st.form_submit_button("Estimate risk", type="primary", icon=":material/insights:",
-                                          use_container_width=True)
+                                          width="stretch")
     if submitted:
         st.session_state["risk_result"] = vals
     vals = st.session_state.get("risk_result")
