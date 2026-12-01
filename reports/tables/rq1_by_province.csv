@@ -1,0 +1,119 @@
+province,n,below_functional_pct,below_functional_ci,below_functional_count
+Tawi-Tawi,4693,66.4,5.4,205320.8
+Davao Occidental,3771,53.4,5.0,139392.0
+Barmm63,589,51.3,9.2,85377.3
+Zamboanga del Sur,4098,48.9,4.5,383343.9
+Northern Samar,4659,48.2,3.4,234498.7
+Basilan,4622,47.9,8.1,143183.1
+Saranggani,4093,47.8,5.4,215319.8
+Samar (Western),4475,46.1,3.9,276971.7
+Agusan del Norte,4590,44.3,3.9,127064.7
+Sultan Kudarat,4143,43.5,6.0,286690.7
+Lanao del Norte,4683,43.5,4.3,251185.6
+Surigao del Norte,4435,42.9,3.4,176434.3
+Dinagat Islands,1980,42.7,5.7,40740.3
+Surigao del Sur,4370,41.9,4.2,192595.0
+Zamboanga del Norte,4092,41.4,5.8,325982.7
+Lanao del Sur,5886,41.2,6.3,363236.5
+Negros Occidental,4056,40.6,4.4,774736.0
+Zamboanga Sibugay,4276,40.0,4.3,206957.2
+Eastern Samar,4135,39.7,3.5,150845.9
+Masbate,3818,39.5,4.5,269774.7
+Pangasinan,4512,37.7,4.1,875532.2
+Cebu,4541,36.9,5.3,969438.7
+Southern Leyte,3873,36.9,3.3,123380.5
+Camarines Norte,4358,36.3,3.7,169164.4
+Ilocos Norte,4097,36.2,3.6,171216.8
+Zambales,4014,36.1,3.9,186422.8
+Tacloban City,4574,36.1,3.2,74752.5
+Camarines Sur,4414,35.7,3.6,541693.1
+Ilocos Sur,4163,35.7,4.8,196888.2
+Palawan,3927,35.5,4.3,247586.3
+Davao del Sur,4001,35.4,3.9,185353.1
+Misamis Oriental,4308,34.7,5.3,254689.2
+Cagayan,4321,34.2,3.5,335363.2
+Davao de Oro,4100,34.1,3.4,201804.3
+Cebu City,4304,34.1,5.2,249197.1
+North Cotabato,4030,33.7,3.7,346053.7
+Zamboanga City,4815,33.5,5.5,226065.7
+Aurora,4171,33.4,3.2,58040.7
+Biliran,4347,33.3,4.0,43938.0
+Nueva Vizcaya,3711,33.2,4.0,123146.8
+Lapulapu City,4759,32.8,5.6,122639.5
+Sorsogon,4318,32.4,2.8,200343.6
+Davao Oriental,4283,32.4,4.4,146158.0
+Leyte,3874,32.1,3.4,460042.7
+Iloilo,4053,31.6,4.0,499361.2
+Catanduanes,4478,31.6,2.5,62213.7
+Occidental Mindoro,4332,31.2,4.6,118014.9
+Davao del Norte,4235,31.0,4.5,249070.2
+Kalinga,4072,31.0,3.7,50750.8
+Davao City,4321,30.4,4.2,462597.7
+Oriental Mindoro,4165,30.4,4.0,203269.7
+Bukidnon,4255,30.0,5.6,354604.9
+Iloilo City,4655,29.3,3.8,106465.5
+Negros Oriental,4112,29.3,4.7,309957.0
+Capiz,3936,29.1,3.4,182820.2
+Misamis Occidental,4251,29.1,4.7,136647.0
+General Santos City,4428,29.0,3.3,148130.1
+La Union,4330,28.5,4.6,183545.2
+Quezon,4026,28.3,4.0,424820.6
+Agusan del Sur,4355,28.0,4.8,151800.7
+Bulacan,4472,27.9,4.0,828161.7
+Laguna,3839,27.8,3.9,756693.4
+Abra,3636,27.6,5.6,51724.5
+Isabela,4080,27.6,4.0,359036.4
+Maguindanao del Sur,4545,27.5,6.8,157464.4
+Tarlac,4304,27.4,5.2,316906.6
+Pasay,3450,27.4,3.6,94175.8
+Mandaue City,4498,27.3,5.9,82741.3
+Mountain Province,3349,27.2,3.2,31258.6
+Nueva Ecija,4340,27.1,4.4,519151.2
+Camiguin,2069,27.1,4.7,18614.8
+Quirino,3753,27.0,3.7,39994.5
+Butuan City,4959,27.0,3.0,74295.0
+Guimaras,1830,27.0,4.5,38561.5
+Lucena City,2971,27.0,5.5,60194.1
+Marinduque,4152,26.9,3.6,46177.2
+Olongapo City,3470,26.6,3.2,50233.7
+Quezon City,3694,26.5,4.5,643210.6
+Batanes,1636,26.3,5.8,3381.6
+Antique,4052,26.2,2.7,118065.5
+Aklan,3914,26.1,3.5,120001.1
+Muntinlupa,4062,25.6,3.1,113866.1
+Ifugao,3827,25.3,3.2,39760.4
+Pampanga,4779,25.0,3.7,473850.7
+Maguindanao del Norte,7881,24.2,4.5,173704.9
+Albay,4352,23.9,3.3,251217.6
+Valenzuela City,4557,23.9,3.8,124684.1
+Sulu,4289,22.8,6.4,162405.2
+Iligan City,4006,22.6,3.5,61021.2
+South Cotabato,4224,22.6,4.2,178287.6
+Cavite,3884,22.6,3.7,793577.4
+Bacolod City,4503,22.3,3.2,107251.8
+Bataan,4063,22.2,3.3,149321.0
+Caloocan City,4521,22.1,3.9,283992.0
+Angeles City,4897,22.1,3.2,100928.2
+Isabela City,1949,21.9,8.1,22234.5
+Bohol,4112,20.8,2.4,207277.0
+Siquijor,2064,20.0,5.5,14973.7
+Malabon City,4197,20.0,4.9,56649.0
+Manila,3538,19.8,4.0,288912.5
+Marikina,3597,19.6,3.5,72305.7
+Batangas,4309,18.7,4.1,474623.3
+Parañaque,3892,18.7,3.7,115431.8
+Romblon,4057,18.1,3.5,38627.1
+Rizal,4630,17.9,2.6,466678.6
+Puerto Princesa City,3914,16.8,3.6,38863.5
+Navotas,5190,16.7,3.8,31498.5
+Cagayan de Oro City,4777,15.6,3.4,93208.3
+Mandaluyong,3164,15.4,3.8,58903.4
+Taguig City,3304,13.9,3.4,120820.3
+Apayao,2164,13.2,3.2,12229.9
+Las Piñas,3586,12.9,4.0,62339.9
+Makati City,1609,12.7,3.6,66930.8
+Benguet,3639,12.1,3.2,48547.7
+Pateros,1205,11.9,3.8,5857.7
+Pasig,2936,10.9,2.3,74321.1
+Baguio City,3489,10.2,2.4,28691.0
+San Juan,1180,5.5,2.9,5375.5
