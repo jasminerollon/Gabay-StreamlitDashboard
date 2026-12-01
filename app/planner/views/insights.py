@@ -42,8 +42,7 @@ def _table_block(path: Path) -> None:
 
 
 def render() -> None:
-    ui.page_header("Insights", "How literacy varies with household wealth and digital access.",
-                   "RQ2 / RQ3 · Context for planners", chip="Associations, not causes")
+    ui.page_header("Insights", "RQ2 / RQ3 · Context for planners", chip="Associations, not causes")
     ui.callout("These are survey associations. Digital access largely tracks material resources: the correlation "
                "with literacy shrinks from <b>.176</b> to <b>.039</b> once education, demographics, urbanity and "
                "wealth are controlled. Do not read them as effects of providing devices or connectivity.", "info")
@@ -88,4 +87,4 @@ def render() -> None:
             ui.empty_state("No figures", "Expected <code>reports/figures/rq3_*.png</code> or <code>wealth*.png</code>.")
         cols = st.columns(2)
         for i, p in enumerate(imgs):
-            cols[i % 2].image(str(p), caption=p.name, use_container_width=True)
+            cols[i % 2].image(str(p), caption=p.name, width="stretch")

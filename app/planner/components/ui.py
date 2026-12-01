@@ -1,7 +1,6 @@
 """Reusable presentational components (HTML snippets styled by core/theme.py)."""
 from __future__ import annotations
 
-from datetime import datetime
 from html import escape
 from typing import Iterable, Sequence
 
@@ -17,23 +16,12 @@ PLOTLY_CONFIG = {"displaylogo": False, "displayModeBar": False}
 
 
 # ----------------------------------------------------------------- header & sections
-def _greeting() -> str:
-    h = datetime.now().hour
-    part = "morning" if h < 12 else "afternoon" if h < 18 else "evening"
-    return f"Good {part} · {datetime.now():%A, %d %B %Y}"
-
-
-def page_header(title: str, subtitle: str, eyebrow: str | None = None, chip: str | None = None) -> None:
+def page_header(title: str, eyebrow: str | None = None, chip: str | None = None) -> None:
     chips = f'<span class="bb-chip"><span class="bb-dot"></span>{escape(chip)}</span>' if chip else ""
     if eyebrow:
         chips += f'<span class="bb-chip dark">{escape(eyebrow)}</span>'
-    st.markdown(
-        f"""<div class="bb-header"><div>
-        <div class="bb-eyebrow">{_greeting()}</div>
-        <div class="bb-title">{escape(title)}</div>
-        <div class="bb-sub">{escape(subtitle)}</div></div>
-        <div class="bb-actions">{chips}</div></div>""",
-        unsafe_allow_html=True)
+    st.markdown(f'<div class="bb-header"><div class="bb-title">{escape(title)}</div>'
+                f'<div class="bb-actions">{chips}</div></div>', unsafe_allow_html=True)
 
 
 def section(title: str, note: str | None = None, icon: str = "▦") -> None:

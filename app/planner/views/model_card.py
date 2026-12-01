@@ -8,6 +8,7 @@ import streamlit as st
 
 from ..components import ui
 from ..core import config as C
+from ..core.geo import ATTRIBUTION
 from ..core.data import bundle_meta, find_table, find_tables, load_bundle, load_csv
 
 SECTIONS: list[tuple[str, str, tuple[str, ...], str]] = [
@@ -43,6 +44,8 @@ Class decision multipliers for levels 0–2 were tuned on validation macro-F1.
 PSA **2024 FLEMMS** public-use files (RTF1, RTF2, RTF3, MEMBER). Persons aged 10–64 with a valid
 literacy level (**n = 468,643**). Household-grouped 70/15/15 split (seed 42) plus a ~15% province hold-out.
 Weighted national split: 3.8% / 3.1% / 22.3% / **70.8% functional** (matches PSA).
+
+Map boundaries: {ATTRIBUTION}
 """)
     with c2, ui.card("model_card_2"):
         st.markdown("""
@@ -75,8 +78,7 @@ def _section(keywords: tuple[str, ...], note: str, key: str) -> None:
 
 
 def render() -> None:
-    ui.page_header("Model Card", "What the model is, how it was validated, how well it performs and where it "
-                   "should not be used.", "Documentation · transparency", chip=f"AUC ≈ {C.AUC_RANGE}")
+    ui.page_header("Model Card", "Documentation · transparency", chip=f"AUC ≈ {C.AUC_RANGE}")
     try:
         bundle = load_bundle()
     except Exception:  # noqa: BLE001 - the card should still render without the model
@@ -116,7 +118,7 @@ def render() -> None:
             chosen = st.multiselect("Figures", [i.name for i in imgs], default=[i.name for i in imgs[:2]])
             cols = st.columns(2)
             for i, name in enumerate(chosen):
-                cols[i % 2].image(str(C.FIGURES / name), caption=name, use_container_width=True)
+                cols[i % 2].image(str(C.FIGURES / name), caption=name, width="stretch")
         if not files and not imgs:
             ui.empty_state("No RQ2 outputs found", "Expected <code>reports/tables/rq2_*.csv</code> and "
                            "<code>reports/figures/rq2_*.png</code>.")

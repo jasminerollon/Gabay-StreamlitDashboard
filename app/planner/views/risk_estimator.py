@@ -42,8 +42,7 @@ def _prob_chart(p: np.ndarray) -> go.Figure:
 
 
 def render() -> None:
-    ui.page_header("Risk Estimator", "Score one profile to decide whether it should be flagged for a follow-up "
-                   "literacy assessment.", "RQ2 · Profile screening", chip="Calibrated · isotonic")
+    ui.page_header("Risk Estimator", "RQ2 · Profile screening", chip="Calibrated · isotonic")
     ui.callout(C.DISCLAIMER, "warn")
     try:
         bundle, feats = load_bundle(), load_schema()
@@ -62,7 +61,6 @@ def render() -> None:
                 for i, f in enumerate(fs):
                     with cols[i % 3]:
                         vals[f.name] = _widget(f)
-        st.caption("Leave anything you don't know as *Unknown*; the model treats it as missing, just as in training.")
         submitted = st.form_submit_button("Estimate risk", type="primary", icon=":material/insights:",
                                           width="stretch")
     if submitted:

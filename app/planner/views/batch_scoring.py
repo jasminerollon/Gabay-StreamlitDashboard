@@ -23,10 +23,10 @@ def _load_input(feats: list[Feature]) -> tuple[pd.DataFrame | None, str]:
         with b:
             ui.card_title("1 · Get a file")
             st.download_button("Blank template", pd.DataFrame(columns=names).to_csv(index=False), "template.csv",
-                               icon=":material/description:", use_container_width=True)
+                               icon=":material/description:", width="stretch")
             if C.SAMPLE_PATH.exists():
                 st.download_button("Sample: unseen test households", load_csv(C.SAMPLE_PATH).to_csv(index=False),
-                                   "sample_unseen_data.csv", icon=":material/download:", use_container_width=True)
+                                   "sample_unseen_data.csv", icon=":material/download:", width="stretch")
                 use_sample = st.toggle("Use the bundled sample instead", key="use_sample")
             else:
                 use_sample = False
@@ -77,8 +77,7 @@ def _evaluate(df: pd.DataFrame, lab: str, pred: np.ndarray, risk: np.ndarray) ->
 
 
 def render() -> None:
-    ui.page_header("Batch Scoring", "Score many profiles at once: predictions, risk tiers and an area summary. "
-                   "Include FLLEVEL to evaluate the model live on unseen data.", "RQ2 · Batch & validation",
+    ui.page_header("Batch Scoring", "RQ2 · Batch & validation",
                    chip="CSV in · CSV out")
     ui.callout(C.DISCLAIMER, "warn")
     try:
@@ -173,6 +172,6 @@ def render() -> None:
     ui.section("Scored rows", icon="☰")
     st.download_button("Download scored file", out.to_csv(index=False), "scored.csv", type="primary",
                        icon=":material/download:")
-    st.dataframe(out.head(500), use_container_width=True, hide_index=True)
+    st.dataframe(out.head(500), width="stretch", hide_index=True)
     if len(out) > 500:
         st.caption(f"Showing the first 500 of {len(out):,} rows; the download contains all of them.")

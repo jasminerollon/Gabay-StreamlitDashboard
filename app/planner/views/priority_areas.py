@@ -1,6 +1,8 @@
 """RQ1 - Priority Areas: survey-weighted rates and headcounts with 95% CIs and rank uncertainty."""
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -10,16 +12,26 @@ import streamlit as st
 from ..components import ui
 from ..core import config as C
 from ..core.data import load_csv, load_geojson
-from ..core.geo import ATTRIBUTION, match_features
+from ..core.compare import pairwise, quadrant, rate_difference
+from ..core.geo import match_features
 from ..core.ranking import rank_intervals, rank_label
 
 NONE = "(none)"
 
 
-def _guess(cols: list[str], keys: list[str], exclude: tuple[str, ...] = ()) -> str | None:
+def _guess(cols: list[str], keys: list[str], skip: tuple[str, ...] = ("rank",)) -> str | None:
+    """First column matching a key, trying keys in order.
+
+    Short keys (<= 3 letters, e.g. 'ci', 'reg') must equal a whole name part ('below_functional_ci'),
+    longer ones may appear anywhere. Columns with a part in `skip` (default: rank columns) are ignored.
+    """
+    def parts(c: str) -> set[str]:
+        return set(re.split(r"[^a-z0-9]+", c.lower()))
+
+    usable = [c for c in cols if not parts(c) & set(skip)]
     for k in keys:
-        for c in cols:
-            if k in c.lower() and c not in exclude:
+        for c in usable:
+            if k in parts(c) or (len(k) > 3 and k in c.lower()):
                 return c
     return None
 
@@ -38,15 +50,14 @@ def _column_mapping(df: pd.DataFrame) -> dict[str, str]:
             "level": pick(a, "Geography level", _guess(cols, ["level", "geo", "type"])),
             "name": pick(b, "Area name", _guess(cols, ["area", "region", "province", "name"])),
             "rate": pick(c, "Below-functional rate", _guess(cols, ["below", "rate", "pct", "percent", "share"])),
-            "half": pick(d, "CI half-width", _guess(cols, ["half", "moe", "ci_hw", "ci"],
-                                                     exclude=tuple(x for x in cols if "low" in x.lower()
-                                                                   or "upp" in x.lower()))),
+            "half": pick(d, "CI half-width", _guess(cols, ["half", "moe", "margin", "ci_hw", "ci"],
+                                                     skip=("rank", "lower", "upper", "lo", "hi", "low", "upp"))),
         }
         e, f, g, h = st.columns(4)
-        m["lo"] = pick(e, "CI lower (optional)", _guess(cols, ["lower", "ci_lo", "_lo"]))
-        m["hi"] = pick(f, "CI upper (optional)", _guess(cols, ["upper", "ci_hi", "_hi"]))
+        m["lo"] = pick(e, "CI lower (optional)", _guess(cols, ["lower", "ci_lo", "lo", "low"]))
+        m["hi"] = pick(f, "CI upper (optional)", _guess(cols, ["upper", "ci_hi", "hi", "upp", "high"]))
         m["count"] = pick(g, "Headcount", _guess(cols, ["headcount", "count", "persons", "number"]))
-        m["code"] = pick(h, "Area code (for map)", _guess(cols, ["psgc", "code", "_id", "prv", "reg_"]))
+        m["code"] = pick(h, "Area code (for map)", _guess(cols, ["psgc", "code", "reg", "prv", "id"]))
     return m
 
 
@@ -85,7 +96,30 @@ def _prepare(df: pd.DataFrame, m: dict[str, str]) -> pd.DataFrame:
     pop = d["headcount"] / d["rate"].replace(0, np.nan)
     d["count_lo"], d["count_hi"] = d["rate_lo"] * pop, d["rate_hi"] * pop
     d["code"] = df[m["code"]].values if m["code"] != NONE else d["area"].values
+    for k, col in _level_columns(df).items():          # lvl0_pct ... lvl3_pct (optional)
+        x = _num(df[col]).values
+        d[f"lvl{k}"] = x * 100 if np.nanmax(x) <= 1.0 else x
     return d.dropna(subset=["rate"]).reset_index(drop=True)
+
+
+def _level_columns(df: pd.DataFrame) -> dict[int, str]:
+    """Find the four literacy-level share columns, e.g. lvl0_pct, level_1, fllevel2_share."""
+    found = {}
+    for c in df.columns:
+        mt = re.fullmatch(r"(?:fl)?(?:lvl|level)_?([0-3])(?:_?(?:pct|percent|share|prop))?", c.lower())
+        if mt:
+            found.setdefault(int(mt.group(1)), c)
+    return found if len(found) == 4 else {}
+
+
+def _code_label(name: str) -> str:
+    """'IX - Zamboanga Peninsula' -> 'IX'; names without a code ('BARMM', 'NCR') stay as they are."""
+    return name.split(" - ", 1)[0] if " - " in name else name
+
+
+def _short(name: str) -> str:
+    """'IX - Zamboanga Peninsula' -> 'Zamboanga Peninsula' (for chart labels)."""
+    return name.split(" - ", 1)[1] if " - " in name else name
 
 
 def _geo_level(level: str, d: pd.DataFrame) -> tuple[str, dict | None, pd.Series]:
@@ -149,8 +183,6 @@ def _map(d: pd.DataFrame, level: str, value: str, label: str, use_rate: bool) ->
             "Rate %", min_value=0, max_value=float(max(50, m["rate"].max())), format="%.1f"),
             "Persons": st.column_config.NumberColumn("Persons", format="localized")})
     missing = d.loc[ids.isna(), "area"].tolist()
-    note = f"Showing {len(m)} of {len(d)} {geo_level}s. Grey = no estimate. {ATTRIBUTION}"
-    st.caption(note)
     if missing:
         with st.expander(f"{len(missing)} area(s) not on the map"):
             st.write(", ".join(missing))
@@ -158,9 +190,145 @@ def _map(d: pd.DataFrame, level: str, value: str, label: str, use_rate: bool) ->
                        "boundary file spells differently. Mapping a PSGC code column fixes most cases.")
 
 
+def _levels_tab(d: pd.DataFrame, key: str, below_only_default: bool = False) -> None:
+    """RQ1: share of each of the four literacy levels per area (stacked bars)."""
+    if "lvl0" not in d:
+        ui.callout("Add the four level shares (<code>lvl0_pct</code> … <code>lvl3_pct</code>) to "
+                   "<code>area_estimates.csv</code> to see this breakdown.", "info")
+        return
+    below_only = st.toggle("Show only the three levels below functional", value=below_only_default,
+                           key=f"below_only_{key}")
+    ks = [0, 1, 2] if below_only else [0, 1, 2, 3]
+    fig = go.Figure()
+    for k in ks:
+        fig.add_trace(go.Bar(
+            y=d["area"], x=d[f"lvl{k}"], orientation="h", name=C.LEVELS[k],
+            marker=dict(color=C.LEVEL_COLORS[k], line_width=0),
+            text=[f"{x:.1f}" for x in d[f"lvl{k}"]], textposition="inside", textangle=0,
+            insidetextanchor="middle", textfont=dict(color="#fff" if k < 2 else C.PALETTE["ink"], size=11),
+            hovertemplate="<b>%{y}</b><br>" + C.LEVELS[k] + ": %{x:.1f}%<extra></extra>"))
+    compact = len(d) <= 6        # Compare section: fewer, thinner bars and the legend underneath
+    fig.update_layout(barmode="stack", height=(110 + 60 * len(d)) if compact else max(420, 30 * len(d)),
+                      bargap=0.45 if compact else 0.3,
+                      uniformtext=dict(minsize=9, mode="hide"),      # hide labels that don't fit
+                      yaxis=dict(autorange="reversed", title="", showgrid=False),
+                      margin=dict(l=10, r=10, t=10, b=90 if compact else 10),
+                      xaxis=dict(title="" if compact else "% of persons aged 10–64", ticksuffix="%",
+                                 range=[0, 100] if not below_only else None),
+                      legend=dict(orientation="h", x=0, traceorder="normal",
+                                  **({"y": -0.12, "yanchor": "top"} if compact else {"y": 1.06})))
+    with ui.card(f"levels_{key}"):
+        ui.chart(fig, key=f"levels_chart_{key}")
+
+
+def _label_positions(x: np.ndarray, y: np.ndarray, dx: float, dy: float) -> list[str]:
+    """Simple de-cluttering: neighbours closer than (dx, dy) get alternating label positions."""
+    slots = ["top center", "bottom center", "middle right", "middle left"]
+    pos: list[str] = [""] * len(x)
+    for i in np.argsort(x):
+        taken = {pos[j] for j in range(len(x)) if pos[j] and abs(x[j] - x[i]) < dx and abs(y[j] - y[i]) < dy}
+        pos[i] = next((s for s in slots if s not in taken), "top center")
+    return pos
+
+
+def _quadrant_tab(d: pd.DataFrame) -> None:
+    """Rate vs headcount: separates high-prevalence areas from areas with many affected people."""
+    nat = C.NATIONAL_BELOW_FUNCTIONAL * 100
+    cut = float(d["headcount"].median())
+    q = [quadrant(r, h, nat, cut) for r, h in zip(d["rate"], d["headcount"])]
+    colors = {"High rate · many people": C.BLUES[0], "High rate · fewer people": C.BLUES[2],
+              "Lower rate · many people": C.BLUES[3], "Lower rate · fewer people": "#B8B8C4"}
+    y, ylo, yhi = d["headcount"] / 1e6, d["count_lo"] / 1e6, d["count_hi"] / 1e6
+    fig = go.Figure(go.Scatter(
+        x=d["rate"], y=y, mode="markers+text", text=[_code_label(a) for a in d["area"]],
+        textposition=_label_positions(d["rate"].to_numpy(), y.to_numpy(), dx=1.6,
+                                      dy=0.1 * float(y.max())),
+        textfont=dict(size=11, color=C.PALETTE["text"]),
+        marker=dict(size=14, color=[colors[x] for x in q], line=dict(color="#fff", width=1.5)),
+        error_x=dict(type="data", symmetric=False, array=d["rate_hi"] - d["rate"],
+                     arrayminus=d["rate"] - d["rate_lo"], color="rgba(17,17,20,.35)", thickness=1, width=0),
+        error_y=dict(type="data", symmetric=False, array=yhi - y, arrayminus=y - ylo,
+                     color="rgba(17,17,20,.35)", thickness=1, width=0),
+        customdata=np.stack([d["area"], q, d["rate_lo"], d["rate_hi"]], -1),
+        hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}<br>Rate %{x:.1f}% "
+                      "(95% CI %{customdata[2]:.1f}–%{customdata[3]:.1f})<br>%{y:.2f} M persons<extra></extra>"))
+    fig.add_vline(x=nat, line_dash="dash", line_color=C.PALETTE["ink"], line_width=1)
+    fig.add_hline(y=cut / 1e6, line_dash="dash", line_color=C.PALETTE["ink"], line_width=1)
+    x0, x1 = float(d["rate_lo"].min()) - 1, float(d["rate_hi"].max()) + 1
+    y1 = float(yhi.max()) * 1.12
+    for text, x, yy, anchor in (("HIGH RATE · MANY PEOPLE", x1, y1, "right"), ("LOWER RATE · MANY PEOPLE", x0, y1, "left"),
+                                ("HIGH RATE · FEWER PEOPLE", x1, 0, "right"), ("LOWER RATE · FEWER PEOPLE", x0, 0, "left")):
+        fig.add_annotation(x=x, y=yy, text=text, showarrow=False, xanchor=anchor, yanchor="top" if yy else "bottom",
+                           font=dict(size=10, color=C.PALETTE["muted"]))
+    fig.update_layout(height=560, showlegend=False, xaxis=dict(title="% below functional literacy", range=[x0, x1],
+                      ticksuffix="%"), yaxis=dict(title="Persons below functional (millions)", range=[0, y1]))
+    with ui.card("quadrant"):
+        ui.chart(fig, key="quadrant_chart")
+
+
+def _compare_section(d: pd.DataFrame, has_count: bool) -> None:
+    ui.section("Compare", "is the difference between areas real?", icon="⇄")
+    pick = st.multiselect("Areas to compare", d["area"].tolist(), max_selections=6, key="cmp",
+                          placeholder="Choose 2 or more areas to compare", label_visibility="collapsed")
+    if len(pick) < 2:
+        return
+    s = d.set_index("area").loc[pick].reset_index()
+
+    if len(pick) == 2:
+        a, b = s.iloc[0], s.iloc[1]
+        r = rate_difference(a["area"], a["rate"], (a["rate_hi"] - a["rate_lo"]) / 2,
+                            b["area"], b["rate"], (b["rate_hi"] - b["rate_lo"]) / 2)
+        ui.kpi_row([
+            ui.kpi(_short(a["area"]), f"{a['rate']:.1f}%", f"95% CI {a['rate_lo']:.1f}–{a['rate_hi']:.1f}"
+                   + (f" · {a['headcount'] / 1e6:.2f} M persons" if has_count else "")),
+            ui.kpi(_short(b["area"]), f"{b['rate']:.1f}%", f"95% CI {b['rate_lo']:.1f}–{b['rate_hi']:.1f}"
+                   + (f" · {b['headcount'] / 1e6:.2f} M persons" if has_count else "")),
+            ui.kpi("Difference", f"{r.diff:+.1f} pts", f"95% CI {r.lo:+.1f} to {r.hi:+.1f} ·",
+                   delta="different" if r.significant else "not distinguishable",
+                   trend="up" if r.significant else "flat",
+                   help="Rate of the first area minus the second, with the 95% CI of the difference"),
+        ])
+        ui.callout(f"<b>{r.verdict}.</b> " + (
+            f"{_short(r.a if r.diff > 0 else r.b)}'s below-functional rate is higher by "
+            f"{abs(r.diff):.1f} points, and the 95% CI of the difference excludes zero."
+            if r.significant else
+            "The 95% CI of the difference includes zero, so the survey cannot tell these two areas apart; "
+            "treat them as equal priority on rate."), "ok" if r.significant else "info")
+    else:
+        pw = pairwise(s)
+        n_sig = int(pw["_significant"].sum())
+        ui.card_title(f"{n_sig} of {len(pw)} pairs are statistically different")
+        ui.table(pw.drop(columns="_significant"))
+
+    c1, c2 = st.columns([1, 1.2], gap="large")
+    with c1, ui.card("cmp_rates"):
+        ui.card_title("Below-functional rate (95% CI)")
+        fig = go.Figure(go.Scatter(
+            x=s["rate"], y=s["area"], mode="markers", marker=dict(size=14, color=C.PALETTE["accent"]),
+            error_x=dict(type="data", symmetric=False, array=s["rate_hi"] - s["rate"],
+                         arrayminus=s["rate"] - s["rate_lo"], color=C.PALETTE["ink"], thickness=1.3, width=6),
+            hovertemplate="<b>%{y}</b><br>%{x:.1f}%<extra></extra>"))
+        fig.add_vline(x=C.NATIONAL_BELOW_FUNCTIONAL * 100, line_dash="dash", line_color=C.PALETTE["muted"])
+        fig.update_layout(height=110 + 55 * len(s), yaxis=dict(autorange="reversed", title="", showgrid=False),
+                          xaxis=dict(title="", ticksuffix="%"), showlegend=False)
+        ui.chart(fig, key="cmp_chart")
+    with c2:
+        _levels_tab(s, key="cmp", below_only_default=True)
+
+    out = pd.DataFrame({"Area": s["area"], "Rate %": s["rate"].round(2),
+                        "CI low": s["rate_lo"].round(2), "CI high": s["rate_hi"].round(2),
+                        "Plausible rank": [rank_label(b, w) for b, w in zip(s["best"], s["worst"])]})
+    if has_count:
+        out["Persons below functional"] = s["headcount"].round(0)
+    for k in range(4):
+        if f"lvl{k}" in s:
+            out[f"{C.LEVELS[k]} %"] = s[f"lvl{k}"].round(2)
+    st.download_button("Download comparison (CSV)", out.to_csv(index=False), "area_comparison.csv",
+                       icon=":material/download:")
+
+
 def render() -> None:
-    ui.page_header("Priority Areas", "Where is support most needed? Survey-weighted share and number of people "
-                   "below functional literacy, with 95% confidence intervals.", "RQ1 · Regional distribution",
+    ui.page_header("Priority Areas", "RQ1 · Regional distribution",
                    chip="Ages 10–64 · weighted")
     if not C.AREA_PATH.exists():
         ui.empty_state("No area estimates yet", "Run <code>python -m src.export.export_app_artifacts</code> to "
@@ -173,19 +341,15 @@ def render() -> None:
         ui.table(raw)
         return
 
-    # Controls sit at the right of an "Overview" header row (Rank by is always far right).
-    head, c1, c2 = st.columns([2.4, 1.1, 1.1], vertical_alignment="bottom")
+    # Header row: title on the left, "Rank by" on the right. The page shows regions (RQ1's
+    # reporting level); province rows in area_estimates.csv are not shown.
+    head, c2 = st.columns([3.5, 1.1], vertical_alignment="bottom")
     with head:
-        ui.section("Overview", "below functional literacy, ages 10–64", icon="◫")
+        ui.section("Overview", "below functional literacy by region, ages 10–64", icon="◫")
     levels = sorted(raw[m["level"]].dropna().unique().tolist()) if m["level"] != NONE else []
-    levels = [lv for lv in levels if str(lv).lower() not in ("national", "country", "philippines")] or levels
-    default_level = next((lv for lv in levels if "reg" in str(lv).lower()), levels[0] if levels else None)
-    if levels and st.session_state.get("geo") not in levels:
-        st.session_state["geo"] = default_level
-    level = (c1.segmented_control("Geography", levels, key="geo",
-                                  on_change=_keep_selection, args=("geo",))
-             or default_level) if levels else "Area"
-    st.session_state["_last_geo"] = level
+    level = next((lv for lv in levels if "reg" in str(lv).lower()), None) if levels else "Area"
+    if level is None:   # level column exists but has no region rows: use everything
+        levels, level = [], "Area"
     has_count = m["count"] != NONE
     metric_opts = ["Rate", "Headcount"] if has_count else ["Rate"]
     if st.session_state.get("metric") not in metric_opts:
@@ -244,8 +408,9 @@ def render() -> None:
                    "use the <b>plausible rank range</b>, not the single rank, when shortlisting.", "warn")
 
     ui.section("Ranking", "95% confidence intervals", icon="▥")
-    tab_chart, tab_map, tab_table = st.tabs([":material/bar_chart: Ranking", ":material/map: Map",
-                                             ":material/table: Table"])
+    tab_chart, tab_levels, tab_quad, tab_map, tab_table = st.tabs([
+        ":material/bar_chart: Ranking", ":material/stacked_bar_chart: Four levels",
+        ":material/scatter_plot: Rate vs headcount", ":material/map: Map", ":material/table: Table"])
     xlab = "% below functional literacy" if use_rate else "Persons below functional literacy"
     with tab_chart:
         if use_rate:   # compare each CI with the national rate
@@ -269,10 +434,13 @@ def render() -> None:
                           xaxis_title=xlab, bargap=0.3)
         with ui.card("priority_areas_1"):
             ui.chart(fig, key="rank_chart")
-        st.caption("Whiskers are 95% CIs. " + (
-            "**Navy**: CI entirely above the national rate · **blue**: CI includes it · **light blue**: entirely below. "
-            if use_rate else "") + "Hover a bar, or open the Table tab, for its plausible rank range: "
-            "areas whose CIs overlap cannot be reliably ordered.")
+    with tab_levels:
+        _levels_tab(d, key="all")
+    with tab_quad:
+        if has_count:
+            _quadrant_tab(d)
+        else:
+            ui.callout("Map a <b>Headcount</b> column to compare rate with the number of people affected.", "info")
     with tab_map:
         _map(d, str(level), v, xlab, use_rate)
     with tab_table:
@@ -292,14 +460,4 @@ def render() -> None:
         st.download_button("Download ranking (CSV)", out.to_csv(index=False), f"priority_{level}_{metric}.csv",
                            icon=":material/download:")
 
-    ui.section("Shortlist", "compare areas side by side", icon="☰")
-    pick = st.multiselect("Areas", d["area"].tolist(), placeholder="Choose areas to compare", label_visibility="collapsed")
-    if pick:
-        s = d[d["area"].isin(pick)]
-        fig = go.Figure()
-        fig.add_trace(go.Scatter(x=s["rate"], y=s["area"], mode="markers", marker=dict(size=13, color=C.PALETTE["accent"]),
-                                 error_x=dict(type="data", symmetric=False, array=s["rate_hi"] - s["rate"],
-                                              arrayminus=s["rate"] - s["rate_lo"], color=C.PALETTE["muted"]),
-                                 name="Rate"))
-        fig.update_layout(height=120 + 40 * len(s), xaxis_title="% below functional (95% CI)", showlegend=False)
-        ui.chart(fig, key="shortlist")
+    _compare_section(d, has_count)
