@@ -1,4 +1,4 @@
-# PROJTITLE - A Web App
+# Gabay - A Web App
 # Predicting Functional Literacy in the Philippines: Education, Economic, and Digital Access Factors
 
 CSE 15 final project. We use the 2024 PSA Functional Literacy, Education and Mass Media Survey (FLEMMS)
